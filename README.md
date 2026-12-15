@@ -19,6 +19,10 @@ Projekt szkolny: sterowanie smart żarówką przez stronę WWW hostowaną na ESP
 ## Konfiguracja przed pierwszym wgraniem
 
 1. Skopiuj `firmware/secrets.example.h` jako `firmware/secrets.h`.
-2. Uzupełnij SSID i hasło Wi‑Fi oraz hasło początkowe panelu.
+2. Uzupełnij SSID i hasło Wi‑Fi oraz hasło panelu (`PANEL_PASSWORD`).
 3. **Nie commituj `secrets.h`** (jest w `.gitignore`).
 4. Wgraj firmware, a następnie system plików LittleFS (`firmware/data/`).
+
+## Zmiana hasła panelu
+
+Hasło jest stałą w `secrets.h`. Aby je zmienić, edytuj plik i wgraj firmware ponownie.

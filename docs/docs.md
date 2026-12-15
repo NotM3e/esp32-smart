@@ -31,6 +31,11 @@ Automatyzacje są możliwe w przyszłości, ale **pierwsza wersja ich nie zawier
 - Automatyzacje i harmonogramy.
 - Odczyt danych po zdarzeniu lub co określony czas.
 
+### Etapy
+
+- **Etap 1 (obecny):** komunikacja płytka ↔ użytkownik: Wi‑Fi, ekran, strona, logowanie, WebSocket, ustawienia, błędy. Żarówka jest **symulowana** (`MockBulb`).
+- **Etap 2:** prawdziwa żarówka po wyborze modelu ([decisions.md](decisions.md), O‑01).
+
 ## 3. Architektura
 
 ### ESP zarządca
@@ -72,13 +77,7 @@ Szczegóły układu i wyprowadzeń: [pinout.md](pinout.md). ESP32 to mikrokontro
 
 ### Przyciski
 
-Dwa przyciski, niewymagane w v1:
-
-- **krótkie naciśnięcie:** krócej niż 1 s;
-- **długie naciśnięcie:** 1 s lub dłużej;
-- **przytrzymanie obu przycisków:** restart urządzenia. Czas przytrzymania do ustalenia; propozycja ≥ 3 s, żeby uniknąć przypadkowego restartu.
-
-Próg krótkie/długie: **1000 ms** (ustalone). Zalecane: debounce ok. 30 ms, wejścia z wewnętrznym pull‑up, aktywny stan niski.
+**Poza v1.** Planowane dwa przyciski (próg krótkie/długie: **1000 ms**, debounce ok. 30 ms, `INPUT_PULLUP`), a restart przez przytrzymanie obu zostanie zaprojektowany później (czas przytrzymania do ustalenia, [decisions.md](decisions.md) O‑07).
 
 ### Sensory
 
@@ -97,6 +96,8 @@ Model żarówki i sposób komunikacji **nie zostały wybrane**. To główna otwa
 6. **Nowe:** czy żarówka będzie w tej samej sieci co ESP i czy sieć szkolna pozwala na komunikację między urządzeniami (client isolation)?
 
 W v1 wybieramy **jeden konkretny model** i testujemy sterowanie przed integracją z ESP. API strony nie zależy od modelu: obsługiwane funkcje są opisane polem `capabilities` ([api.md](api.md)).
+
+W etapie 1 sterownikiem jest symulator `MockBulb` (patrz [communication.md](communication.md) §3). Pytania powyżej dotyczą etapu 2.
 
 ## 6. Strona internetowa
 
