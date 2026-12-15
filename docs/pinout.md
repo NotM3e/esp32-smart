@@ -90,3 +90,18 @@ Biblioteka:        U8g2
     - **GPIO12** musi być w stanie niskim (`LOW`) podczas startu dla pamięci Flash 3,3 V.
     - **GPIO0** w stanie wysokim (`HIGH`) uruchamia normalny program, a zwarcie go do masy (`LOW`) podczas resetu wprowadza układ w tryb wgrywania oprogramowania (Bootloader).
 - **Konflikt ADC2 i Wi-Fi:** Przetwornik **ADC2** (`GPIO0, 2, 4, 12, 13, 14, 15, 25, 26, 27`) jest współdzielony ze sterownikiem Wi-Fi. Gdy moduł Wi-Fi jest aktywny, odczyty z kanałów ADC2 są niemożliwe — do pomiarów analogowych używaj wtedy wyłącznie **ADC1** (`GPIO32–39`).
+
+---
+
+## Przypisanie pinów w projekcie
+
+| Funkcja | GPIO | Uwagi |
+|---|---|---|
+| OLED SDA (I²C) | 21 | Domyślny SDA |
+| OLED SCL (I²C) | 22 | Domyślny SCL |
+| Przycisk 1 | *(nieprzypisany)* | Propozycja: GPIO32 |
+| Przycisk 2 | *(nieprzypisany)* | Propozycja: GPIO33 |
+
+Przyciski podłączamy między pin a GND i używamy `INPUT_PULLUP`. GPIO32 i GPIO33 mają wewnętrzny pull‑up, nie są pinami strapping ani Flash, a przyciski nie korzystają z ADC, więc konflikt ADC2/Wi‑Fi ich nie dotyczy.
+
+**Pinów do uniknięcia w projekcie:** GPIO6–11 (Flash), GPIO0, 2, 5, 12, 15 (strapping), GPIO34–39 (tylko wejście, bez pull‑up, więc nie nadają się na przyciski bez zewnętrznego rezystora).
