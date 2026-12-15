@@ -1,49 +1,61 @@
-#include <U8g2lib.h>
-#include <Wire.h>
+#include <WiFi.h>
+#include <WebServer.h>
 
-// Ten sam typ wyświetlacza i piny I2C, co w Twoim zegarku
-U8G2_SSD1306_128X64_NONAME_F_HW_I2C u8g2(
-  U8G2_R0,
-  U8X8_PIN_NONE
-);
+const char* WIFI_SSID     = "rootXiaomi";
+const char* WIFI_PASSWORD = "66221MAo";
+
+WebServer server(80);
+bool bulbOn = false;
+
+void sendStatus() {
+  server.sendHeader("Access-Control-Allow-Origin", "*"); // pozwala stronie z innego adresu pytać płytkę
+  String json = String("{\"on\":") + (bulbOn ? "true" : "false") + "}";
+  server.send(200, "application/json", json);
+}
+
+void handleToggle() {
+  bulbOn = !bulbOn;
+  Serial.println(bulbOn ? "Zarowka: ON" : "Zarowka: OFF");
+  sendStatus();
+}
 
 void setup() {
-  Wire.begin(21, 22);
-  u8g2.begin();
+  Serial.begin(115200);
+  delay(2000); // czas na otwarcie monitora
+
+  WiFi.mode(WIFI_STA);
+  WiFi.disconnect();
+
+  Serial.println("Szukam sieci...");
+  int n = WiFi.scanNetworks();
+  for (int i = 0; i < n; i++) {
+    Serial.printf("%d: %s (sygnal %d dBm, kanal %d)\n",
+                  i, WiFi.SSID(i).c_str(), WiFi.RSSI(i), WiFi.channel(i));
+  }
+
+  Serial.printf("Lacze z: %s\n", WIFI_SSID);
+  WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+
+  unsigned long start = millis();
+  while (WiFi.status() != WL_CONNECTED && millis() - start < 20000) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println();
+
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.printf("Nie polaczono, status = %d\n", WiFi.status());
+    return; // na razie bez serwera
+  }
+
+  Serial.print("Adres IP: ");
+  Serial.println(WiFi.localIP());
+
+  server.on("/api/status", HTTP_GET, sendStatus);
+  server.on("/api/toggle", HTTP_POST, handleToggle);
+  server.begin();
 }
 
 void loop() {
-  // 1. Cały ekran czarny
-  u8g2.clearBuffer();
-  u8g2.sendBuffer();
-  delay(1500);
-
-  // 2. Cały ekran świeci — sprawdź, czy wszystkie piksele działają
-  u8g2.clearBuffer();
-  u8g2.setDrawColor(1);
-  u8g2.drawBox(0, 0, 128, 64);
-  u8g2.sendBuffer();
-  delay(1500);
-
-  // 3. Szachownica — pokaże ewentualne martwe linie lub obszary
-  u8g2.clearBuffer();
-  for (int y = 0; y < 64; y += 8) {
-    for (int x = 0; x < 128; x += 8) {
-      if (((x / 8) + (y / 8)) % 2 == 0) {
-        u8g2.drawBox(x, y, 8, 8);
-      }
-    }
-  }
-  u8g2.sendBuffer();
-  delay(1500);
-
-  // 4. Naprzemienne poziome pasy
-  u8g2.clearBuffer();
-  for (int y = 0; y < 64; y += 8) {
-    if ((y / 8) % 2 == 0) {
-      u8g2.drawBox(0, y, 128, 8);
-    }
-  }
-  u8g2.sendBuffer();
-  delay(1500);
+  server.handleClient();
 }
